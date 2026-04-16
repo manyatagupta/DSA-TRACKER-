@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CSE Student Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #020c14;
+    --surface: #061a28;
+    --card: #0a2336;
+    --border: #0d3b5e;
+    --primary: #00f5d4;
+    --secondary: #00b4d8;
+    --accent: #ff6b35;
+    --warn: #ffd166;
+    --text: #cce7f5;
+    --muted: #5a8aaa;
+    --glow: 0 0 18px rgba(0,245,212,0.35);
+    --glow2: 0 0 18px rgba(255,107,53,0.35);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,212,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,212,0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scanline effect */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.05) 2px, rgba(0,0,0,0.05) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+  /* ===== HEADER ===== */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+    background: linear-gradient(180deg, rgba(0,245,212,0.05) 0%, transparent 100%);
+  }
+
+  header .inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--primary);
+    text-shadow: var(--glow);
+    letter-spacing: 3px;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .tagline {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .status-bar {
+    display: flex;
+    gap: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .status-bar .dot {
+    display: inline-block; width: 7px; height: 7px;
+    border-radius: 50%; background: var(--primary);
+    box-shadow: 0 0 6px var(--primary);
+    animation: blink 1.5s infinite;
+    margin-right: 5px;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  /* ===== HERO ===== */
+  .hero {
+    padding: 60px 0 40px;
+    text-align: center;
+    position: relative;
+  }
+
+  .hero h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 5vw, 3.8rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 .highlight {
+    color: var(--primary);
+    text-shadow: var(--glow);
+    display: block;
+  }
+
+  .hero p {
+    font-size: 1.15rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 36px;
+    max-width: 540px;
+    margin-inline: auto;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--primary);
+    padding: 18px 28px;
+    text-align: center;
+    min-width: 120px;
+    transition: transform 0.2s;
+    animation: fadeUp 0.6s both;
+  }
+
+  .stat-box:hover { transform: translateY(-4px); box-shadow: var(--glow); }
+
+  .stat-box .num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+    display: block;
+  }
+
+  .stat-box .label {
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ===== SECTION TITLES ===== */
+  .sec-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 4px;
+    color: var(--primary);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sec-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ===== DSA TRACKER ===== */
+  .dsa-section { padding: 40px 0; }
+
+  .dsa-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .dsa-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s both;
+  }
+
+  .dsa-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,245,212,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .dsa-card:hover { border-left-color: var(--primary); transform: translateX(4px); }
+  .dsa-card:hover::before { opacity: 1; }
+
+  .dsa-card.done { border-left-color: var(--primary); background: #061e2c; }
+  .dsa-card.done .topic-name { color: var(--primary); }
+  .dsa-card.done .check { opacity: 1; }
+
+  .dsa-card .topic-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .dsa-card .difficulty {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .easy { background: rgba(0,245,212,0.12); color: var(--primary); }
+  .med  { background: rgba(255,209,102,0.12); color: var(--warn); }
+  .hard { background: rgba(255,107,53,0.12); color: var(--accent); }
+
+  .check {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 20px; height: 20px;
+    background: var(--primary);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    color: var(--bg);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-wrap { margin: 20px 0 36px; }
+  .progress-info { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem; }
+  .progress-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--secondary), var(--primary));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 10px var(--primary);
+  }
+
+  /* ===== SUBJECTS ===== */
+  .subjects-section { padding: 40px 0; }
+
+  .subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .subject-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s;
+    animation: fadeUp 0.5s both;
+  }
+
+  .subject-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .subject-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+  .subject-card:hover::after { transform: scaleX(1); }
+
+  .subject-icon { font-size: 2.2rem; margin-bottom: 14px; }
+  .subject-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .subject-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+
+  .subject-tags { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    padding: 3px 9px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* ===== RESOURCES ===== */
+  .resources-section { padding: 40px 0; }
+
+  .resource-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .resource-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .resource-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--primary);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+  }
+
+  .resource-item:hover { background: #0d2940; border-color: var(--primary); }
+  .resource-item:hover::before { transform: scaleY(1); }
+
+  .resource-icon { font-size: 1.5rem; flex-shrink: 0; }
+
+  .resource-info { flex: 1; }
+  .resource-name { font-weight: 600; font-size: 1rem; color: var(--text); margin-bottom: 3px; }
+  .resource-url { font-family: 'Share Tech Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+
+  .resource-type {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    padding: 4px 10px;
+    border: 1px solid;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .type-free { border-color: var(--primary); color: var(--primary); }
+  .type-practice { border-color: var(--warn); color: var(--warn); }
+  .type-ref { border-color: var(--secondary); color: var(--secondary); }
+
+  /* ===== QUOTE TERMINAL ===== */
+  .terminal-section { padding: 40px 0; }
+
+  .terminal {
+    background: #000d16;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .terminal-bar {
+    background: var(--surface);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tb-dot { width: 11px; height: 11px; border-radius: 50%; }
+  .tb-dot.red { background: #ff5f56; }
+  .tb-dot.yellow { background: #ffbd2e; }
+  .tb-dot.green { background: #27c93f; }
+  .tb-title { font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; color: var(--muted); margin-left: 8px; }
+
+  .terminal-body { padding: 24px; font-family: 'Share Tech Mono', monospace; font-size: 0.9rem; line-height: 1.8; }
+
+  .prompt { color: var(--primary); }
+  .cmd { color: var(--text); }
+  .output { color: var(--muted); margin-left: 16px; }
+  .output.highlight { color: var(--warn); }
+
+  .cursor {
+    display: inline-block;
+    width: 9px; height: 1.1em;
+    background: var(--primary);
+    vertical-align: text-bottom;
+    animation: blink 1s infinite;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 0;
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  footer span { color: var(--primary); }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.8rem; }
+    .hero-stats { gap: 16px; }
+    .stat-box { min-width: 90px; padding: 14px 18px; }
+    .stat-box .num { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container inner">
+    <div>
+      <div class="logo">CSE<span>.</span>HUB</div>
+      <div class="tagline">// COMPUTER SCIENCE ENGINEERING DASHBOARD</div>
+    </div>
+    <div class="status-bar">
+      <div><span class="dot"></span>SYSTEM ONLINE</div>
+      <div id="clock">00:00:00</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <h1>Welcome,<span class="highlight">Future Engineer</span></h1>
+      <p>Your personal dashboard to track DSA progress, explore core subjects, and access top resources.</p>
+      <div class="hero-stats">
+        <div class="stat-box" style="animation-delay:0.1s">
+          <span class="num" id="topicCount">0</span>
+          <span class="label">Topics Done</span>
+        </div>
+        <div class="stat-box" style="animation-delay:0.2s">
+          <span class="num">6</span>
+          <span class="label">Subjects</span>
+        </div>
+        <div class="stat-box" style="animation-delay:0.3s">
+          <span class="num">10</span>
+          <span class="label">Resources</span>
+        </div>
+        <div class="stat-box" style="animation-delay:0.4s">
+          <span class="num" id="pct">0%</span>
+          <span class="label">DSA Progress</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- DSA TRACKER -->
+    <section class="dsa-section">
+      <div class="sec-title">// DSA Progress Tracker</div>
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span>Topics Completed</span>
+          <span id="progLabel">0 / 16</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="dsa-grid" id="dsaGrid"></div>
+    </section>
+
+    <!-- SUBJECTS -->
+    <section class="subjects-section">
+      <div class="sec-title">// Core Subjects</div>
+      <div class="subjects-grid" id="subjectsGrid"></div>
+    </section>
+
+    <!-- RESOURCES -->
+    <section class="resources-section">
+      <div class="sec-title">// Top Resources</div>
+      <div class="resource-list" id="resourceList"></div>
+    </section>
+
+    <!-- TERMINAL -->
+    <section class="terminal-section">
+      <div class="sec-title">// Dev Wisdom</div>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="tb-dot red"></div>
+          <div class="tb-dot yellow"></div>
+          <div class="tb-dot green"></div>
+          <div class="tb-title">student@cse:~$</div>
+        </div>
+        <div class="terminal-body">
+          <div><span class="prompt">$ </span><span class="cmd">quote --today</span></div>
+          <div class="output" id="quoteOutput"></div>
+          <div style="margin-top:14px"><span class="prompt">$ </span><span class="cmd">tip --cs</span></div>
+          <div class="output highlight" id="tipOutput"></div>
+          <div style="margin-top:14px"><span class="prompt">$ </span><span class="cursor"></span></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    BUILT FOR <span>CSE STUDENTS</span> &nbsp;|&nbsp; KEEP CODING &nbsp;|&nbsp; <span>VERSION 1.0</span>
+  </div>
+</footer>
+
+<script>
+  // ── CLOCK ──────────────────────────────────────────────────────
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toTimeString().slice(0, 8);
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // ── DSA TOPICS ─────────────────────────────────────────────────
+  const topics = [
+    { name: 'Arrays',            diff: 'easy' },
+    { name: 'Linked List',       diff: 'easy' },
+    { name: 'Stacks & Queues',   diff: 'easy' },
+    { name: 'Binary Search',     diff: 'easy' },
+    { name: 'Recursion',         diff: 'med'  },
+    { name: 'Sorting Algorithms',diff: 'med'  },
+    { name: 'Hashing',           diff: 'med'  },
+    { name: 'Trees',             diff: 'med'  },
+    { name: 'Binary Search Tree',diff: 'med'  },
+    { name: 'Heaps',             diff: 'med'  },
+    { name: 'Graphs',            diff: 'hard' },
+    { name: 'BFS & DFS',         diff: 'hard' },
+    { name: 'Dynamic Programming',diff:'hard' },
+    { name: 'Greedy Algorithms', diff: 'hard' },
+    { name: 'Trie',              diff: 'hard' },
+    { name: 'Segment Tree',      diff: 'hard' },
+  ];
+
+  const TOTAL = topics.length;
+  let done = JSON.parse(localStorage.getItem('dsaDone') || '[]');
+
+  function renderDSA() {
+    const grid = document.getElementById('dsaGrid');
+    grid.innerHTML = '';
+    topics.forEach((t, i) => {
+      const isDone = done.includes(i);
+      const card = document.createElement('div');
+      card.className = 'dsa-card' + (isDone ? ' done' : '');
+      card.style.animationDelay = (i * 0.04) + 's';
+      card.innerHTML = `
+        <div class="topic-name">${t.name}</div>
+        <div class="difficulty ${t.diff}">${t.diff.toUpperCase()}</div>
+        <div class="check">✓</div>`;
+      card.addEventListener('click', () => toggleTopic(i));
+      grid.appendChild(card);
+    });
+    updateProgress();
+  }
+
+  function toggleTopic(i) {
+    if (done.includes(i)) done = done.filter(x => x !== i);
+    else done.push(i);
+    localStorage.setItem('dsaDone', JSON.stringify(done));
+    renderDSA();
+  }
+
+  function updateProgress() {
+    const n = done.length;
+    const pct = Math.round((n / TOTAL) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progLabel').textContent = n + ' / ' + TOTAL;
+    document.getElementById('topicCount').textContent = n;
+    document.getElementById('pct').textContent = pct + '%';
+  }
+
+  renderDSA();
+
+  // ── SUBJECTS ───────────────────────────────────────────────────
+  const subjects = [
+    {
+      icon: '🧮', name: 'Data Structures',
+      desc: 'Foundation of efficient programming. Arrays, Trees, Graphs, and more.',
+      tags: ['Arrays', 'Trees', 'Graphs', 'Heaps']
+    },
+    {
+      icon: '⚙️', name: 'Algorithms',
+      desc: 'Sorting, Searching, Divide & Conquer, Greedy, DP techniques.',
+      tags: ['Sorting', 'DP', 'Greedy', 'Backtracking']
+    },
+    {
+      icon: '💾', name: 'DBMS',
+      desc: 'Database design, SQL, normalization, transactions & indexing.',
+      tags: ['SQL', 'Normalization', 'ER Diagram', 'ACID']
+    },
+    {
+      icon: '🌐', name: 'Computer Networks',
+      desc: 'OSI model, TCP/IP, HTTP, DNS, routing & network security.',
+      tags: ['OSI', 'TCP/IP', 'HTTP', 'DNS']
+    },
+    {
+      icon: '🖥️', name: 'Operating Systems',
+      desc: 'Process management, memory, scheduling, deadlocks & file systems.',
+      tags: ['Process', 'Memory', 'Scheduling', 'Deadlock']
+    },
+    {
+      icon: '🔐', name: 'System Design',
+      desc: 'Scalable architectures, microservices, caching, load balancing.',
+      tags: ['Scalability', 'Caching', 'Microservices', 'API']
+    },
+  ];
+
+  const sg = document.getElementById('subjectsGrid');
+  subjects.forEach((s, i) => {
+    const c = document.createElement('div');
+    c.className = 'subject-card';
+    c.style.animationDelay = (i * 0.08) + 's';
+    c.innerHTML = `
+      <div class="subject-icon">${s.icon}</div>
+      <div class="subject-name">${s.name}</div>
+      <div class="subject-desc">${s.desc}</div>
+      <div class="subject-tags">${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>`;
+    sg.appendChild(c);
+  });
+
+  // ── RESOURCES ──────────────────────────────────────────────────
+  const resources = [
+    { icon:'🔥', name:'LeetCode',         url:'leetcode.com',          type:'practice', link:'https://leetcode.com' },
+    { icon:'💡', name:'GeeksForGeeks',     url:'geeksforgeeks.org',     type:'free',     link:'https://geeksforgeeks.org' },
+    { icon:'📹', name:'MIT OCW',           url:'ocw.mit.edu',           type:'free',     link:'https://ocw.mit.edu' },
+    { icon:'🧠', name:'CS50 Harvard',      url:'cs50.harvard.edu',      type:'free',     link:'https://cs50.harvard.edu' },
+    { icon:'📚', name:'NPTEL Courses',     url:'nptel.ac.in',           type:'free',     link:'https://nptel.ac.in' },
+    { icon:'🏆', name:'Codeforces',        url:'codeforces.com',        type:'practice', link:'https://codeforces.com' },
+    { icon:'🧩', name:'HackerRank',        url:'hackerrank.com',        type:'practice', link:'https://hackerrank.com' },
+    { icon:'📖', name:'MDN Web Docs',      url:'developer.mozilla.org', type:'ref',      link:'https://developer.mozilla.org' },
+    { icon:'🦊', name:'GitHub',            url:'github.com',            type:'ref',      link:'https://github.com' },
+    { icon:'🎯', name:'InterviewBit',      url:'interviewbit.com',      type:'practice', link:'https://interviewbit.com' },
+  ];
+
+  const rl = document.getElementById('resourceList');
+  resources.forEach((r, i) => {
+    const a = document.createElement('a');
+    a.href = r.link;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.className = 'resource-item';
+    a.style.animationDelay = (i * 0.05) + 's';
+    a.innerHTML = `
+      <div class="resource-icon">${r.icon}</div>
+      <div class="resource-info">
+        <div class="resource-name">${r.name}</div>
+        <div class="resource-url">${r.url}</div>
+      </div>
+      <div class="resource-type type-${r.type}">${r.type}</div>`;
+    rl.appendChild(a);
+  });
+
+  // ── TERMINAL QUOTES ────────────────────────────────────────────
+  const quotes = [
+    '"First, solve the problem. Then, write the code." — John Johnson',
+    '"Any fool can write code that a computer can understand. Good programmers write code that humans can understand." — Martin Fowler',
+    '"Code is like humor. When you have to explain it, it\'s bad." — Cory House',
+    '"Simplicity is the soul of efficiency." — Austin Freeman',
+    '"Programming isn\'t about what you know; it\'s about what you can figure out." — Chris Pine',
+  ];
+
+  const tips = [
+    '→ Practice DSA daily. Even 1 problem keeps the mind sharp.',
+    '→ Understand Time & Space complexity before submitting.',
+    '→ Build projects. Theory without practice is incomplete.',
+    '→ Read other people\'s code. It teaches more than tutorials.',
+    '→ Contribute to Open Source. It changes your career trajectory.',
+  ];
+
+  const qi = Math.floor(Math.random() * quotes.length);
+  document.getElementById('quoteOutput').textContent = quotes[qi];
+  document.getElementById('tipOutput').textContent = tips[Math.floor(Math.random() * tips.length)];
+</script>
+
+</body>
+</html>
